@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>План перевірки техніки</title>
+<style>
+  :root {
+    --bg:#0f1117;--surface:#181c27;--surface2:#1e2436;--border:#2a3148;
+    --accent:#3b82f6;--accent2:#6366f1;--green:#22c55e;--yellow:#eab308;
+    --red:#ef4444;--orange:#f97316;--text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+    --radius:8px;--font:'Segoe UI',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;min-height:100vh;}
+  /* HEADER */
+  .header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:100;flex-wrap:wrap;}
+  .header-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+  .header h1{font-size:17px;font-weight:700;}
+  .header-sub{color:var(--text3);font-size:11px;}
+  .header-actions{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap;}
+  .btn{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:var(--radius);border:none;cursor:pointer;font-size:13px;font-weight:500;transition:opacity .15s,transform .1s;white-space:nowrap;}
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:var(--accent);color:#fff;}.btn-primary:hover{background:#2563eb;}
+  .btn-success{background:var(--green);color:#fff;}.btn-success:hover{opacity:.85;}
+  .btn-ghost{background:var(--surface2);color:var(--text2);border:1px solid var(--border);}.btn-ghost:hover{background:var(--border);color:var(--text);}
+  .btn-danger{background:var(--red);color:#fff;}.btn-danger:hover{opacity:.85;}
+  .btn-sm{padding:4px 9px;font-size:12px;}.btn-icon{padding:5px;border-radius:6px;}
+  /* DASHBOARD */
+  .dashboard{padding:16px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;position:relative;overflow:hidden;}
+  .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent-c,var(--accent));}
+  .stat-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
+  .stat-val{font-size:26px;font-weight:700;line-height:1;}.stat-sub{font-size:10px;color:var(--text3);margin-top:3px;}
+  /* PROGRESS */
+  .progress-section{padding:0 20px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .progress-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;}
+  .progress-card h3{font-size:12px;color:var(--text2);margin-bottom:10px;display:flex;justify-content:space-between;}
+  .progress-bar-wrap{height:7px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-bottom:7px;}
+  .progress-legend{display:flex;gap:10px;flex-wrap:wrap;}
+  .legend-item{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3);}
+  .legend-dot{width:7px;height:7px;border-radius:50%;}
+  /* ALERTS */
+  .alerts-section{padding:0 20px 14px;}
+  .alerts-title{font-size:12px;color:var(--text3);margin-bottom:7px;}
+  .alert-list{display:flex;flex-direction:column;gap:5px;}
+  .alert-item{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:9px 13px;font-size:12px;}
+  .alert-item.warn{border-left:3px solid var(--yellow);}.alert-item.danger{border-left:3px solid var(--red);}.alert-item.info{border-left:3px solid var(--accent);}
+  /* TOOLBAR */
+  .toolbar{padding:0 20px 10px;display:flex;gap:7px;flex-wrap:wrap;align-items:center;}
+  .toolbar-sep{width:1px;height:26px;background:var(--border);margin:0 3px;}
+  .search-input{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:6px 11px;font-size:13px;width:200px;}
+  .search-input:focus{outline:none;border-color:var(--accent);}
+  .filter-select{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:6px 9px;font-size:13px;cursor:pointer;}
+  .filter-select:focus{outline:none;border-color:var(--accent);}
+  /* GROUPS TREE */
+  .groups-container{padding:0 20px 40px;display:flex;flex-direction:column;gap:12px;}
+  /* Top-level group */
+  .top-group{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+  .top-group-header{display:flex;align-items:center;gap:9px;padding:11px 15px;background:var(--surface2);border-bottom:1px solid var(--border);cursor:pointer;user-select:none;}
+  .tg-toggle{font-size:10px;color:var(--text3);transition:transform .2s;display:inline-block;}
+  .tg-toggle.open{transform:rotate(90deg);}
+  .name-edit{background:transparent;border:none;color:var(--text);font-size:14px;font-weight:700;cursor:text;padding:2px 4px;border-radius:4px;min-width:60px;}
+  .name-edit:focus{outline:2px solid var(--accent);background:var(--surface);cursor:text;}
+  .grp-count{background:var(--border);color:var(--text3);border-radius:99px;font-size:10px;padding:2px 7px;}
+  .grp-actions{margin-left:auto;display:flex;gap:5px;opacity:1;}
+  .top-group-body{padding:8px;}
+  /* Sub-groups */
+  .sub-groups-list{display:flex;flex-direction:column;gap:8px;}
+  .sub-group{background:var(--bg);border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+  .sub-group-header{display:flex;align-items:center;gap:8px;padding:8px 13px;background:rgba(30,36,54,.7);border-bottom:1px solid var(--border);cursor:pointer;user-select:none;}
+  .sub-name-edit{background:transparent;border:none;color:var(--text2);font-size:13px;font-weight:600;cursor:text;padding:2px 4px;border-radius:4px;min-width:50px;}
+  .sub-name-edit:focus{outline:2px solid var(--accent);background:var(--surface2);}
+  /* TABLE */
+  .table-wrap{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;min-width:1050px;}
+  th{background:var(--surface2);color:var(--text3);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;padding:9px 11px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;}
+  th.sortable{cursor:pointer;}.th.sortable:hover{color:var(--text);}
+  td{padding:7px 11px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:rgba(59,130,246,.04);}
+  .cell-edit{background:transparent;border:none;color:var(--text);font-size:13px;width:100%;min-width:70px;padding:3px 4px;border-radius:4px;font-family:var(--font);}
+  .cell-edit:focus{outline:2px solid var(--accent);background:var(--surface2);}
+  /* BADGES */
+  .badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap;}
+  .badge-green{background:rgba(34,197,94,.15);color:var(--green);}
+  .badge-red{background:rgba(239,68,68,.15);color:var(--red);}
+  .badge-yellow{background:rgba(234,179,8,.15);color:var(--yellow);}
+  .badge-blue{background:rgba(59,130,246,.15);color:var(--accent);}
+  .badge-gray{background:rgba(100,116,139,.15);color:var(--text3);}
+  .badge-orange{background:rgba(249,115,22,.15);color:var(--orange);}
+  .cell-select{background:transparent;border:none;color:inherit;font-size:12px;padding:2px 3px;border-radius:4px;font-family:var(--font);cursor:pointer;width:100%;}
+  .cell-select:focus{outline:2px solid var(--accent);background:var(--surface2);}
+  .cell-select option{background:#1e2436;color:var(--text);}
+  .badge .cell-select{font-weight:600;font-size:11px;}
+  .row-actions{display:flex;gap:3px;opacity:0;transition:opacity .15s;}
+  tr:hover .row-actions{opacity:1;}
+  .date-text{font-size:10px;color:var(--text3);white-space:nowrap;}
+  /* MODALS */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;display:none;align-items:center;justify-content:center;}
+  .modal-overlay.active{display:flex;}
+  .modal{background:var(--surface);border:1px solid var(--border);border-radius:12px;width:500px;max-width:96vw;max-height:92vh;overflow-y:auto;}
+  .modal-header{display:flex;align-items:center;gap:9px;padding:16px 18px 13px;border-bottom:1px solid var(--border);}
+  .modal-header span{font-size:15px;font-weight:700;}
+  .modal-close{margin-left:auto;background:none;border:none;color:var(--text3);cursor:pointer;font-size:17px;padding:2px 6px;border-radius:4px;}
+  .modal-close:hover{color:var(--text);background:var(--border);}
+  .modal-body{padding:18px;display:flex;flex-direction:column;gap:13px;}
+  .modal-footer{padding:13px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:7px;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+  .form-group{display:flex;flex-direction:column;gap:4px;}
+  .form-group label{font-size:11px;color:var(--text3);font-weight:500;}
+  .form-group input,.form-group select,.form-group textarea{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:7px 9px;font-size:13px;font-family:var(--font);width:100%;}
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--accent);}
+  .form-group select option{background:#1e2436;}
+  /* DROPDOWN MANAGER */
+  .dm-list{display:flex;flex-direction:column;gap:14px;}
+  .dm-group{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:11px;}
+  .dm-group-header{display:flex;align-items:center;gap:7px;margin-bottom:9px;}
+  .dm-group-name-input{background:transparent;border:none;color:var(--text);font-size:13px;font-weight:600;flex:1;padding:2px 4px;border-radius:4px;}
+  .dm-group-name-input:focus{outline:2px solid var(--accent);background:var(--surface);}
+  .dm-options{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px;min-height:10px;}
+  .dm-option{display:flex;align-items:center;gap:4px;background:var(--border);border-radius:6px;padding:3px 7px;font-size:12px;}
+  .dm-option-del{background:none;border:none;color:var(--text3);cursor:pointer;font-size:13px;padding:0 2px;line-height:1;}
+  .dm-option-del:hover{color:var(--red);}
+  .dm-add-row{display:flex;gap:6px;}
+  .dm-add-row input{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:5px 8px;font-size:12px;flex:1;}
+  .dm-add-row input:focus{outline:none;border-color:var(--accent);}
+  /* EMPTY */
+  .empty-row td{text-align:center;color:var(--text3);padding:22px;font-style:italic;}
+  /* SCROLLBAR */
+  ::-webkit-scrollbar{width:5px;height:5px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;}
+  @media(max-width:700px){.dashboard{grid-template-columns:repeat(2,1fr);}.progress-section{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-icon">🖥️</div>
+  <div>
+    <div style="font-size:17px;font-weight:700">План перевірки техніки</div>
+    <div style="color:var(--text3);font-size:11px" id="lastUpdated">—</div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-ghost btn-sm" onclick="openDropdownManager()">⚙️ Списки</button>
+    <button class="btn btn-ghost btn-sm" onclick="openAddTopGroup()">＋ Група</button>
+    <button class="btn btn-primary btn-sm" onclick="openAddDevice(null)">＋ Пристрій</button>
+    <button class="btn btn-success btn-sm" onclick="exportToExcel()">⬇ Excel</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dashboard"></div>
+<!-- PROGRESS -->
+<div class="progress-section" id="progressSection"></div>
+<!-- ALERTS -->
+<div class="alerts-section" id="alertsSection"></div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <input class="search-input" type="text" id="searchInput" placeholder="🔍 Назва, IP, відповідальний..." oninput="renderAll()">
+  <div class="toolbar-sep"></div>
+  <select class="filter-select" id="filterAV" onchange="renderAll()">
+    <option value="">Антивірус: всі</option>
+  </select>
+  <select class="filter-select" id="filterStatus" onchange="renderAll()">
+    <option value="">Статус: всі</option>
+  </select>
+  <select class="filter-select" id="filterGroup" onchange="renderAll()">
+    <option value="">Група: всі</option>
+  </select>
+  <div class="toolbar-sep"></div>
+  <span id="filteredCount" style="font-size:12px;color:var(--text3)"></span>
+</div>
+
+<!-- GROUPS CONTAINER -->
+<div class="groups-container" id="groupsContainer"></div>
+
+<!-- MODAL: ADD/EDIT DEVICE -->
+<div class="modal-overlay" id="deviceModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span id="deviceModalTitle">➕ Новий пристрій</span>
+      <button class="modal-close" onclick="closeModal('deviceModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Назва пристрою *</label><input type="text" id="f_name" placeholder="PC-001..."></div>
+        <div class="form-group"><label>IP-адреса</label><input type="text" id="f_ip" placeholder="192.168.1.10"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Група (верхня)</label><select id="f_topgroup" onchange="syncSubgroupSelect()"></select></div>
+        <div class="form-group"><label>Підгрупа</label><select id="f_subgroup"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Тип пристрою</label><select id="f_type"></select></div>
+        <div class="form-group"><label>Стан антивірусу</label><select id="f_av"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Статус перевірки</label><select id="f_status"></select></div>
+        <div class="form-group"><label>ОС</label><select id="f_os"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Відповідальний</label><input type="text" id="f_owner" placeholder="ПІБ..."></div>
+        <div class="form-group"><label>Пріоритет</label><select id="f_priority"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Розташування</label><input type="text" id="f_location" placeholder="Кабінет..."></div>
+        <div class="form-group"></div>
+      </div>
+      <div class="form-group"><label>Нотатки</label><textarea id="f_notes" rows="2" placeholder="Додаткова інформація..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('deviceModal')">Скасувати</button>
+      <button class="btn btn-primary" onclick="saveDevice()">Зберегти</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: DROPDOWN MANAGER -->
+<div class="modal-overlay" id="dropdownModal">
+  <div class="modal" style="width:540px">
+    <div class="modal-header">
+      <span>⚙️ Керування списками</span>
+      <button class="modal-close" onclick="closeModal('dropdownModal')">✕</button>
+    </div>
+    <div class="modal-body" id="dropdownManagerBody" style="max-height:65vh;overflow-y:auto"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="addNewDDList()">＋ Новий список</button>
+      <button class="btn btn-primary" onclick="closeModal('dropdownModal')">Готово</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CONFIRM -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal" style="width:350px">
+    <div class="modal-header"><span>🗑️ Підтвердження</span><button class="modal-close" onclick="closeModal('confirmModal')">✕</button></div>
+    <div class="modal-body"><p id="confirmText" style="color:var(--text2)"></p></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('confirmModal')">Скасувати</button>
+      <button class="btn btn-danger" id="confirmBtn">Видалити</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD TOP GROUP -->
+<div class="modal-overlay" id="topGroupModal">
+  <div class="modal" style="width:360px">
+    <div class="modal-header"><span>📁 Нова група</span><button class="modal-close" onclick="closeModal('topGroupModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>Назва групи</label><input type="text" id="tg_name" placeholder="Наприклад: Городок"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('topGroupModal')">Скасувати</button>
+      <button class="btn btn-primary" onclick="saveTopGroup()">Створити</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  topGroups: [
+    { id: 'tg1', name: 'Городок', collapsed: false }
+  ],
+  subGroups: [
+    { id: 'sg1', topId: 'tg1', name: 'Городок1', collapsed: false },
+    { id: 'sg2', topId: 'tg1', name: 'Городок2', collapsed: false },
+  ],
+  devices: [
+    { id:'d1', subId:'sg1', name:'PC-GOR1-01', ip:'192.168.10.1', type:'Стаціонарний ПК', av:'Активний', status:'Готово', os:'Windows 11', owner:'Іваненко О.', priority:'Середній', location:'Каб. 101', notes:'', created:'2024-01-10T09:00:00', updated:'2024-03-15T14:22:00' },
+    { id:'d2', subId:'sg1', name:'PC-GOR1-02', ip:'192.168.10.2', type:'Стаціонарний ПК', av:'Неактивний', status:'Проблема', os:'Windows 10', owner:'Мельник Т.', priority:'Високий', location:'Каб. 101', notes:'Запустити антивірус', created:'2024-01-10T09:15:00', updated:'2024-03-20T10:00:00' },
+    { id:'d3', subId:'sg1', name:'LPT-GOR1-01', ip:'192.168.10.5', type:'Ноутбук', av:'Активний', status:'В процесі', os:'Windows 11', owner:'Бондар С.', priority:'Низький', location:'Каб. 102', notes:'', created:'2024-01-12T11:00:00', updated:'2024-03-15T14:30:00' },
+    { id:'d4', subId:'sg2', name:'PC-GOR2-01', ip:'192.168.11.1', type:'Стаціонарний ПК', av:'Активний', status:'Не перевірено', os:'Windows 11', owner:'Коваль Р.', priority:'Середній', location:'Каб. 201', notes:'', created:'2024-01-08T08:00:00', updated:'2024-01-08T08:00:00' },
+    { id:'d5', subId:'sg2', name:'SRV-GOR2-01', ip:'192.168.11.10', type:'Сервер', av:'Активний', status:'Готово', os:'Windows Server 2022', owner:'Адмін', priority:'Критичний', location:'Серверна', notes:'', created:'2024-01-05T07:00:00', updated:'2024-03-25T12:00:00' },
+    { id:'d6', subId:'sg2', name:'LPT-GOR2-01', ip:'192.168.11.3', type:'Ноутбук', av:'Відсутній', status:'Не перевірено', os:'macOS 14', owner:'Директор', priority:'Критичний', location:'Каб. 202', notes:'Встановити антивірус!', created:'2024-01-08T08:30:00', updated:'2024-01-08T08:30:00' },
+  ],
+  dropdowns: {
+    'Тип пристрою': ['Стаціонарний ПК','Ноутбук','Сервер','Принтер','МФУ','Комутатор','Маршрутизатор','Планшет'],
+    'Стан антивірусу': ['Активний','Неактивний','Відсутній','Не застосовується'],
+    'Статус': ['Готово','В процесі','Не перевірено','Проблема','Заблоковано'],
+    'ОС': ['Windows 11','Windows 10','Windows Server 2022','Windows Server 2019','Ubuntu 22.04','macOS 14','macOS 13','Інше'],
+    'Пріоритет': ['Критичний','Високий','Середній','Низький'],
+  },
+  editingId: null,
+  sortCol: null,
+  sortDir: 1,
+  filterGroupId: '',
+};
+
+function persist(){ try{ localStorage.setItem('itplan2',JSON.stringify(state)); }catch(e){} }
+function loadState(){ try{ const d=localStorage.getItem('itplan2'); if(d){ const p=JSON.parse(d); Object.assign(state,p); } }catch(e){} }
+loadState();
+
+// ============================================================
+// UTILS
+// ============================================================
+function genId(){ return '_'+Math.random().toString(36).slice(2,9); }
+function nowIso(){ return new Date().toISOString(); }
+function fmtDate(iso){
+  if(!iso) return '—';
+  const d=new Date(iso);
+  return d.toLocaleDateString('uk-UA',{day:'2-digit',month:'2-digit',year:'2-digit'})+' '+
+         d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
+}
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+const AV_CLS = {'Активний':'badge-green','Неактивний':'badge-red','Відсутній':'badge-red','Не застосовується':'badge-gray'};
+const ST_CLS = {'Готово':'badge-green','В процесі':'badge-yellow','Не перевірено':'badge-gray','Проблема':'badge-red','Заблоковано':'badge-orange'};
+const PR_CLS = {'Критичний':'badge-red','Високий':'badge-orange','Середній':'badge-yellow','Низький':'badge-blue'};
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard(){
+  const devs = state.devices;
+  const total = devs.length;
+  const done = devs.filter(d=>d.status==='Готово').length;
+  const problems = devs.filter(d=>d.status==='Проблема').length;
+  const noAV = devs.filter(d=>['Відсутній','Неактивний'].includes(d.av)).length;
+  const notChecked = devs.filter(d=>d.status==='Не перевірено').length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('dashboard').innerHTML = [
+    mkStat('Всього пристроїв', total, state.topGroups.length+' груп / '+state.subGroups.length+' підгруп', 'var(--accent)'),
+    mkStat('Перевірено', done, pct+'% виконано', 'var(--green)'),
+    mkStat('Проблеми', problems, 'потребують уваги', 'var(--red)'),
+    mkStat('Без антивірусу', noAV, 'критичний ризик', 'var(--red)'),
+    mkStat('Не перевірено', notChecked, 'очікують', 'var(--text3)'),
+  ].join('');
+  document.getElementById('lastUpdated').textContent = 'Оновлено: '+fmtDate(nowIso());
+}
+function mkStat(label,val,sub,color){
+  return `<div class="stat-card" style="--accent-c:${color}">
+    <div class="stat-label">${label}</div><div class="stat-val">${val}</div><div class="stat-sub">${sub}</div>
+  </div>`;
+}
+
+// ============================================================
+// PROGRESS
+// ============================================================
+function renderProgress(){
+  const devs = state.devices; const total = devs.length||1;
+  const stC={}, avC={};
+  devs.forEach(d=>{ stC[d.status]=(stC[d.status]||0)+1; avC[d.av]=(avC[d.av]||0)+1; });
+  const stColors={'Готово':'var(--green)','В процесі':'var(--yellow)','Проблема':'var(--red)','Не перевірено':'var(--text3)','Заблоковано':'var(--orange)'};
+  const avColors={'Активний':'var(--green)','Неактивний':'var(--red)','Відсутній':'var(--red)','Не застосовується':'var(--text3)'};
+  const sb=mkMultiBar(stC,total,stColors), ab=mkMultiBar(avC,total,avColors);
+  document.getElementById('progressSection').innerHTML=`
+    <div class="progress-card"><h3>Статус перевірки <span>${devs.length} пристроїв</span></h3>
+      <div class="progress-bar-wrap"><div style="height:7px;display:flex;border-radius:99px;overflow:hidden">${sb.bars}</div></div>
+      <div class="progress-legend">${sb.legend}</div></div>
+    <div class="progress-card"><h3>Антивірусний захист <span></span></h3>
+      <div class="progress-bar-wrap"><div style="height:7px;display:flex;border-radius:99px;overflow:hidden">${ab.bars}</div></div>
+      <div class="progress-legend">${ab.legend}</div></div>`;
+}
+function mkMultiBar(counts,total,colors){
+  let bars='',legend='';
+  Object.entries(counts).forEach(([k,v])=>{
+    const pct=Math.round(v/total*100), c=colors[k]||'var(--text3)';
+    bars+=`<div style="width:${pct}%;background:${c};min-width:${v?2:0}px"></div>`;
+    legend+=`<div class="legend-item"><div class="legend-dot" style="background:${c}"></div>${esc(k)}: ${v}</div>`;
+  });
+  return {bars,legend};
+}
+
+// ============================================================
+// ALERTS
+// ============================================================
+function renderAlerts(){
+  const devs=state.devices, al=[];
+  const noAV=devs.filter(d=>['Відсутній','Неактивний'].includes(d.av));
+  const probs=devs.filter(d=>d.status==='Проблема');
+  const crit=devs.filter(d=>d.priority==='Критичний'&&d.status!=='Готово');
+  if(noAV.length) al.push({t:'danger',i:'🛡️',m:`${noAV.length} пристрій(ів) без захисту: ${noAV.map(d=>d.name).join(', ')}`});
+  if(probs.length) al.push({t:'danger',i:'❌',m:`${probs.length} пристрій(ів) з проблемами: ${probs.map(d=>d.name).join(', ')}`});
+  if(crit.length) al.push({t:'warn',i:'🔴',m:`${crit.length} критичних не перевірено: ${crit.map(d=>d.name).join(', ')}`});
+  if(!al.length) al.push({t:'info',i:'✅',m:'Усі критичні показники в нормі'});
+  document.getElementById('alertsSection').innerHTML=`<div class="alerts-title">📋 На що звернути увагу</div>
+    <div class="alert-list">${al.map(a=>`<div class="alert-item ${a.t}">${a.i} ${esc(a.m)}</div>`).join('')}</div>`;
+}
+
+// ============================================================
+// FILTERS
+// ============================================================
+function renderFilterSelects(){
+  const avOpts = state.dropdowns['Стан антивірусу']||[];
+  const stOpts = state.dropdowns['Статус']||[];
+  const curAV = document.getElementById('filterAV').value;
+  const curST = document.getElementById('filterStatus').value;
+  const curGR = document.getElementById('filterGroup').value;
+
+  document.getElementById('filterAV').innerHTML =
+    '<option value="">Антивірус: всі</option>' +
+    avOpts.map(o=>`<option value="${esc(o)}"${curAV===o?' selected':''}>${esc(o)}</option>`).join('');
+  document.getElementById('filterStatus').innerHTML =
+    '<option value="">Статус: всі</option>' +
+    stOpts.map(o=>`<option value="${esc(o)}"${curST===o?' selected':''}>${esc(o)}</option>`).join('');
+
+  // Group filter: top groups + sub groups
+  let grOpts = '<option value="">Група: всі</option>';
+  state.topGroups.forEach(tg=>{
+    grOpts+=`<option value="tg-${tg.id}"${curGR==='tg-'+tg.id?' selected':''}>${esc(tg.name)}</option>`;
+    state.subGroups.filter(sg=>sg.topId===tg.id).forEach(sg=>{
+      grOpts+=`<option value="sg-${sg.id}"${curGR==='sg-'+sg.id?' selected':''}>&nbsp;&nbsp;&nbsp;↳ ${esc(sg.name)}</option>`;
+    });
+  });
+  document.getElementById('filterGroup').innerHTML = grOpts;
+}
+
+function getFiltered(){
+  const q=(document.getElementById('searchInput')?.value||'').toLowerCase();
+  const av=document.getElementById('filterAV')?.value||'';
+  const st=document.getElementById('filterStatus')?.value||'';
+  const gr=document.getElementById('filterGroup')?.value||'';
+  return state.devices.filter(d=>{
+    if(av && d.av!==av) return false;
+    if(st && d.status!==st) return false;
+    if(gr){
+      if(gr.startsWith('tg-')){
+        const tgId=gr.slice(3);
+        const subIds=new Set(state.subGroups.filter(sg=>sg.topId===tgId).map(sg=>sg.id));
+        if(!subIds.has(d.subId)) return false;
+      } else if(gr.startsWith('sg-')){
+        if(d.subId!==gr.slice(3)) return false;
+      }
+    }
+    if(q && !`${d.name} ${d.ip} ${d.owner} ${d.location} ${d.notes}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+// ============================================================
+// RENDER ALL
+// ============================================================
+function renderAll(){
+  renderDashboard();
+  renderProgress();
+  renderAlerts();
+  renderFilterSelects();
+  renderGroups();
+}
+
+// ============================================================
+// RENDER GROUPS TREE
+// ============================================================
+function renderGroups(){
+  const filtered = getFiltered();
+  const filteredIds = new Set(filtered.map(d=>d.id));
+  const filterVal = document.getElementById('filterGroup')?.value||'';
+  document.getElementById('filteredCount').textContent = `Показано: ${filtered.length} з ${state.devices.length}`;
+
+  // Determine which top groups to show
+  let topGroupsToShow = state.topGroups;
+  if(filterVal.startsWith('tg-')){
+    const tgId=filterVal.slice(3);
+    topGroupsToShow = state.topGroups.filter(tg=>tg.id===tgId);
+  } else if(filterVal.startsWith('sg-')){
+    const sgId=filterVal.slice(3);
+    const sg=state.subGroups.find(x=>x.id===sgId);
+    if(sg) topGroupsToShow=state.topGroups.filter(tg=>tg.id===sg.topId);
+  }
+
+  let html = topGroupsToShow.map(tg=>{
+    // sub groups belonging to this top group that have matching devices (or all if no filter)
+    const subs = state.subGroups.filter(sg=>sg.topId===tg.id);
+    const subsWithDevs = subs.filter(sg=>{
+      if(!filterVal) return true;
+      if(filterVal.startsWith('sg-')) return sg.id===filterVal.slice(3);
+      return true;
+    });
+    const totalCount = subs.reduce((n,sg)=>n+state.devices.filter(d=>d.subId===sg.id&&filteredIds.has(d.id)).length, 0);
+    return renderTopGroup(tg, subsWithDevs, filteredIds);
+  }).join('');
+
+  // Orphan devices (subId not found)
+  const validSubIds = new Set(state.subGroups.map(sg=>sg.id));
+  const orphans = filtered.filter(d=>!validSubIds.has(d.subId));
+  if(orphans.length){
+    html += `<div class="top-group">
+      <div class="top-group-header">
+        <span class="tg-toggle open">▶</span>
+        <span style="font-size:14px;font-weight:700;color:var(--text3)">Без групи</span>
+        <span class="grp-count">${orphans.length}</span>
+      </div>
+      <div class="top-group-body"><div class="table-wrap">${renderTable(orphans)}</div></div>
+    </div>`;
+  }
+
+  document.getElementById('groupsContainer').innerHTML = html ||
+    '<div style="text-align:center;padding:40px;color:var(--text3)">Пристрої не знайдено</div>';
+}
+
+function renderTopGroup(tg, subsToShow, filteredIds){
+  const allSubs = state.subGroups.filter(sg=>sg.topId===tg.id);
+  const totalMatchCount = allSubs.reduce((n,sg)=>n+state.devices.filter(d=>d.subId===sg.id&&filteredIds.has(d.id)).length,0);
+  const isOpen = !tg.collapsed;
+  return `<div class="top-group" id="tg-${tg.id}">
+    <div class="top-group-header" onclick="toggleTopGroup('${tg.id}',event)">
+      <span class="tg-toggle ${isOpen?'open':''}" id="tgtog-${tg.id}">▶</span>
+      <input class="name-edit" value="${esc(tg.name)}" onclick="event.stopPropagation()"
+        onchange="renameTopGroup('${tg.id}',this.value)" title="Редагувати назву">
+      <span class="grp-count">${totalMatchCount} пристроїв</span>
+      <div class="grp-actions">
+        <button class="btn btn-ghost btn-sm btn-icon" title="Додати підгрупу" onclick="event.stopPropagation();addSubGroup('${tg.id}')">＋ Підгрупа</button>
+        <button class="btn btn-ghost btn-sm btn-icon" title="Видалити групу" onclick="event.stopPropagation();confirmDeleteTopGroup('${tg.id}')">🗑️</button>
+      </div>
+    </div>
+    ${isOpen ? `<div class="top-group-body">
+      <div class="sub-groups-list">
+        ${subsToShow.map(sg=>renderSubGroup(sg,filteredIds)).join('')}
+        ${subsToShow.length===0?'<div style="padding:12px;color:var(--text3);font-size:12px">— немає підгруп —</div>':''}
+      </div>
+    </div>` : ''}
+  </div>`;
+}
+
+function renderSubGroup(sg, filteredIds){
+  const devs = state.devices.filter(d=>d.subId===sg.id && filteredIds.has(d.id));
+  const isOpen = !sg.collapsed;
+  return `<div class="sub-group" id="sg-${sg.id}">
+    <div class="sub-group-header" onclick="toggleSubGroup('${sg.id}',event)">
+      <span class="tg-toggle ${isOpen?'open':''}" id="sgtog-${sg.id}">▶</span>
+      <input class="sub-name-edit" value="${esc(sg.name)}" onclick="event.stopPropagation()"
+        onchange="renameSubGroup('${sg.id}',this.value)" title="Редагувати назву підгрупи">
+      <span class="grp-count">${devs.length}</span>
+      <div class="grp-actions">
+        <button class="btn btn-ghost btn-sm btn-icon" title="Додати пристрій" onclick="event.stopPropagation();openAddDevice('${sg.id}')">＋</button>
+        <button class="btn btn-ghost btn-sm btn-icon" title="Видалити підгрупу" onclick="event.stopPropagation();confirmDeleteSubGroup('${sg.id}')">🗑️</button>
+      </div>
+    </div>
+    ${isOpen ? `<div class="table-wrap">${renderTable(devs)}</div>` : ''}
+  </div>`;
+}
+
+// ============================================================
+// TABLE
+// ============================================================
+function renderTable(devs){
+  const avOpts = state.dropdowns['Стан антивірусу']||[];
+  const stOpts = state.dropdowns['Статус']||[];
+  const prOpts = state.dropdowns['Пріоритет']||[];
+  const tyOpts = state.dropdowns['Тип пристрою']||[];
+  const osOpts = state.dropdowns['ОС']||[];
+
+  let sorted=[...devs];
+  if(state.sortCol){
+    sorted.sort((a,b)=>String(a[state.sortCol]||'').localeCompare(String(b[state.sortCol]||''))*state.sortDir);
+  }
+
+  const arrow=(c)=>state.sortCol===c?(state.sortDir===1?' ↑':' ↓'):'';
+  const thead=`<thead><tr>
+    <th class="sortable" onclick="sortBy('name')">Назва${arrow('name')}</th>
+    <th class="sortable" onclick="sortBy('ip')">IP-адреса${arrow('ip')}</th>
+    <th class="sortable" onclick="sortBy('type')">Тип${arrow('type')}</th>
+    <th class="sortable" onclick="sortBy('av')">Антивірус${arrow('av')}</th>
+    <th class="sortable" onclick="sortBy('status')">Статус${arrow('status')}</th>
+    <th class="sortable" onclick="sortBy('os')">ОС${arrow('os')}</th>
+    <th class="sortable" onclick="sortBy('owner')">Відповідальний${arrow('owner')}</th>
+    <th class="sortable" onclick="sortBy('priority')">Пріоритет${arrow('priority')}</th>
+    <th>Розташування</th>
+    <th>Нотатки</th>
+    <th>Створено</th>
+    <th>Змінено</th>
+    <th></th>
+  </tr></thead>`;
+
+  const rows = sorted.length ? sorted.map(d=>{
+    const avCls=AV_CLS[d.av]||'badge-gray';
+    const stCls=ST_CLS[d.status]||'badge-gray';
+    const prCls=PR_CLS[d.priority]||'badge-gray';
+    return `<tr id="row-${d.id}">
+      <td><input class="cell-edit" value="${esc(d.name)}" onchange="updateField('${d.id}','name',this.value)" placeholder="Назва..."></td>
+      <td><input class="cell-edit" value="${esc(d.ip)}" onchange="updateField('${d.id}','ip',this.value)" placeholder="0.0.0.0" style="font-family:monospace;font-size:12px"></td>
+      <td>${mkCellSel(d.id,'type',tyOpts,d.type,'')}</td>
+      <td><div class="badge ${avCls}">${mkCellSel(d.id,'av',avOpts,d.av,'av')}</div></td>
+      <td><div class="badge ${stCls}">${mkCellSel(d.id,'status',stOpts,d.status,'status')}</div></td>
+      <td>${mkCellSel(d.id,'os',osOpts,d.os,'')}</td>
+      <td><input class="cell-edit" value="${esc(d.owner)}" onchange="updateField('${d.id}','owner',this.value)" placeholder="ПІБ..."></td>
+      <td><div class="badge ${prCls}">${mkCellSel(d.id,'priority',prOpts,d.priority,'priority')}</div></td>
+      <td><input class="cell-edit" value="${esc(d.location)}" onchange="updateField('${d.id}','location',this.value)" placeholder="Місце..."></td>
+      <td><input class="cell-edit" value="${esc(d.notes)}" onchange="updateField('${d.id}','notes',this.value)" placeholder="..." style="min-width:100px"></td>
+      <td><div class="date-text">${fmtDate(d.created)}</div></td>
+      <td><div class="date-text">${fmtDate(d.updated)}</div></td>
+      <td><div class="row-actions">
+        <button class="btn btn-ghost btn-sm btn-icon" title="Редагувати" onclick="openEditDevice('${d.id}')">✏️</button>
+        <button class="btn btn-ghost btn-sm btn-icon" title="Видалити" onclick="confirmDeleteDevice('${d.id}')">🗑️</button>
+      </div></td>
+    </tr>`;
+  }).join('') : `<tr class="empty-row"><td colspan="13">— немає пристроїв —</td></tr>`;
+
+  return `<table>${thead}<tbody>${rows}</tbody></table>`;
+}
+
+function mkCellSel(id,field,opts,val,badgeKind){
+  const allOpts=[...opts];
+  if(val && !allOpts.includes(val)) allOpts.push(val);
+  const options=allOpts.map(o=>`<option value="${esc(o)}"${o===val?' selected':''}>${esc(o)}</option>`).join('');
+  const onchg = badgeKind ? `updateFieldBadge('${id}','${field}',this.value)` : `updateField('${id}','${field}',this.value)`;
+  return `<select class="cell-select" onchange="${onchg}">${options}</select>`;
+}
+
+// ============================================================
+// ACTIONS
+// ============================================================
+function toggleTopGroup(id,e){
+  if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON'||e.target.tagName==='SELECT') return;
+  const tg=state.topGroups.find(x=>x.id===id);
+  if(tg){ tg.collapsed=!tg.collapsed; persist(); renderGroups(); }
+}
+function toggleSubGroup(id,e){
+  if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON'||e.target.tagName==='SELECT') return;
+  const sg=state.subGroups.find(x=>x.id===id);
+  if(sg){ sg.collapsed=!sg.collapsed; persist(); renderGroups(); }
+}
+function renameTopGroup(id,v){ const tg=state.topGroups.find(x=>x.id===id); if(tg){ tg.name=v; persist(); renderFilterSelects(); } }
+function renameSubGroup(id,v){ const sg=state.subGroups.find(x=>x.id===id); if(sg){ sg.name=v; persist(); renderFilterSelects(); } }
+
+function sortBy(col){
+  if(state.sortCol===col) state.sortDir*=-1; else{ state.sortCol=col; state.sortDir=1; }
+  renderGroups();
+}
+
+function updateField(id,field,val){
+  const d=state.devices.find(x=>x.id===id);
+  if(d){ d[field]=val; d.updated=nowIso(); persist(); }
+}
+function updateFieldBadge(id,field,val){
+  updateField(id,field,val);
+  renderAll();
+}
+
+// ============================================================
+// ADD/EDIT DEVICE
+// ============================================================
+function fillFormDropdowns(selSubId){
+  const dd=state.dropdowns;
+  function fill(elId,list,val){
+    const s=document.getElementById(elId); if(!s) return;
+    const all=[...list]; if(val&&!all.includes(val)) all.push(val);
+    s.innerHTML=all.map(o=>`<option value="${esc(o)}"${o===val?' selected':''}>${esc(o)}</option>`).join('');
+  }
+  fill('f_type', dd['Тип пристрою']||[], 'Стаціонарний ПК');
+  fill('f_av', dd['Стан антивірусу']||[], 'Активний');
+  fill('f_status', dd['Статус']||[], 'Не перевірено');
+  fill('f_os', dd['ОС']||[], 'Windows 11');
+  fill('f_priority', dd['Пріоритет']||[], 'Середній');
+
+  // Top group select
+  const tgSel=document.getElementById('f_topgroup');
+  tgSel.innerHTML=state.topGroups.map(tg=>`<option value="${tg.id}">${esc(tg.name)}</option>`).join('');
+
+  // Pre-select top group based on subId
+  let preTopId = state.topGroups[0]?.id||'';
+  if(selSubId){
+    const sg=state.subGroups.find(x=>x.id===selSubId);
+    if(sg) preTopId=sg.topId;
+  }
+  tgSel.value = preTopId;
+  fillSubgroupSelect(preTopId, selSubId);
+}
+
+function syncSubgroupSelect(){
+  const topId=document.getElementById('f_topgroup').value;
+  fillSubgroupSelect(topId, null);
+}
+
+function fillSubgroupSelect(topId, selSubId){
+  const sgSel=document.getElementById('f_subgroup');
+  const subs=state.subGroups.filter(sg=>sg.topId===topId);
+  sgSel.innerHTML=subs.map(sg=>`<option value="${sg.id}"${sg.id===selSubId?' selected':''}>${esc(sg.name)}</option>`).join('');
+  if(!subs.length) sgSel.innerHTML='<option value="">— немає підгруп —</option>';
+}
+
+function openAddDevice(subId){
+  state.editingId=null;
+  document.getElementById('deviceModalTitle').textContent='➕ Новий пристрій';
+  ['f_name','f_ip','f_owner','f_location','f_notes'].forEach(id=>document.getElementById(id).value='');
+  fillFormDropdowns(subId);
+  openModal('deviceModal');
+}
+
+function openEditDevice(id){
+  const d=state.devices.find(x=>x.id===id); if(!d) return;
+  state.editingId=id;
+  document.getElementById('deviceModalTitle').textContent='✏️ Редагувати пристрій';
+  document.getElementById('f_name').value=d.name;
+  document.getElementById('f_ip').value=d.ip;
+  document.getElementById('f_owner').value=d.owner;
+  document.getElementById('f_location').value=d.location;
+  document.getElementById('f_notes').value=d.notes;
+  fillFormDropdowns(d.subId);
+  setTimeout(()=>{
+    setOptVal('f_type',d.type); setOptVal('f_av',d.av); setOptVal('f_status',d.status);
+    setOptVal('f_os',d.os); setOptVal('f_priority',d.priority);
+  },10);
+  openModal('deviceModal');
+}
+
+function setOptVal(selId,val){
+  const s=document.getElementById(selId); if(!s) return;
+  const o=[...s.options].find(x=>x.value===val||x.text===val);
+  if(o) s.value=o.value;
+}
+
+function saveDevice(){
+  const name=document.getElementById('f_name').value.trim();
+  if(!name){ alert('Вкажіть назву пристрою'); return; }
+  const subId=document.getElementById('f_subgroup').value||'';
+  if(state.editingId){
+    const d=state.devices.find(x=>x.id===state.editingId);
+    if(d) Object.assign(d,{name,subId,
+      ip:document.getElementById('f_ip').value.trim(),
+      type:document.getElementById('f_type').value,
+      av:document.getElementById('f_av').value,
+      status:document.getElementById('f_status').value,
+      os:document.getElementById('f_os').value,
+      owner:document.getElementById('f_owner').value.trim(),
+      priority:document.getElementById('f_priority').value,
+      location:document.getElementById('f_location').value.trim(),
+      notes:document.getElementById('f_notes').value.trim(),
+      updated:nowIso()});
+  } else {
+    state.devices.push({id:genId(),subId,name,
+      ip:document.getElementById('f_ip').value.trim(),
+      type:document.getElementById('f_type').value,
+      av:document.getElementById('f_av').value,
+      status:document.getElementById('f_status').value,
+      os:document.getElementById('f_os').value,
+      owner:document.getElementById('f_owner').value.trim(),
+      priority:document.getElementById('f_priority').value,
+      location:document.getElementById('f_location').value.trim(),
+      notes:document.getElementById('f_notes').value.trim(),
+      created:nowIso(),updated:nowIso()});
+  }
+  persist(); closeModal('deviceModal'); renderAll();
+}
+
+// ============================================================
+// GROUP MANAGEMENT
+// ============================================================
+function openAddTopGroup(){ document.getElementById('tg_name').value=''; openModal('topGroupModal'); }
+function saveTopGroup(){
+  const name=document.getElementById('tg_name').value.trim(); if(!name) return;
+  state.topGroups.push({id:genId(),name,collapsed:false});
+  persist(); closeModal('topGroupModal'); renderAll();
+}
+
+function addSubGroup(topId){
+  const name=prompt('Назва підгрупи:','Нова підгрупа'); if(!name) return;
+  state.subGroups.push({id:genId(),topId,name,collapsed:false});
+  persist(); renderAll();
+}
+
+function confirmDeleteTopGroup(id){
+  const tg=state.topGroups.find(x=>x.id===id);
+  const cnt=state.subGroups.filter(sg=>sg.topId===id).length;
+  const dCnt=state.devices.filter(d=>state.subGroups.filter(sg=>sg.topId===id).map(sg=>sg.id).includes(d.subId)).length;
+  showConfirm(`Видалити групу "${tg?.name}"? Буде видалено ${cnt} підгруп та ${dCnt} пристроїв!`,()=>{
+    const subIds=state.subGroups.filter(sg=>sg.topId===id).map(sg=>sg.id);
+    state.devices=state.devices.filter(d=>!subIds.includes(d.subId));
+    state.subGroups=state.subGroups.filter(sg=>sg.topId!==id);
+    state.topGroups=state.topGroups.filter(x=>x.id!==id);
+    persist(); renderAll();
+  });
+}
+
+function confirmDeleteSubGroup(id){
+  const sg=state.subGroups.find(x=>x.id===id);
+  const cnt=state.devices.filter(d=>d.subId===id).length;
+  showConfirm(`Видалити підгрупу "${sg?.name}"? Буде видалено ${cnt} пристроїв.`,()=>{
+    state.devices=state.devices.filter(d=>d.subId!==id);
+    state.subGroups=state.subGroups.filter(x=>x.id!==id);
+    persist(); renderAll();
+  });
+}
+
+function confirmDeleteDevice(id){
+  const d=state.devices.find(x=>x.id===id);
+  showConfirm(`Видалити пристрій "${d?.name}"?`,()=>{
+    state.devices=state.devices.filter(x=>x.id!==id);
+    persist(); renderAll();
+  });
+}
+
+// ============================================================
+// DROPDOWN MANAGER — FIXED, no btoa issues
+// ============================================================
+// Store list names in an array to map to safe DOM IDs
+let _ddNames = [];
+
+function openDropdownManager(){
+  renderDropdownManager();
+  openModal('dropdownModal');
+}
+
+function renderDropdownManager(){
+  _ddNames = Object.keys(state.dropdowns);
+  const body = document.getElementById('dropdownManagerBody');
+  body.innerHTML = '<div class="dm-list" id="dmListInner"></div>';
+  const inner = document.getElementById('dmListInner');
+  inner.innerHTML = _ddNames.map((name,idx) => renderDDGroup(name,idx)).join('');
+}
+
+function renderDDGroup(name,idx){
+  const opts = state.dropdowns[name]||[];
+  return `<div class="dm-group" id="ddg-${idx}">
+    <div class="dm-group-header">
+      <input class="dm-group-name-input" data-idx="${idx}" value="${esc(name)}"
+        onchange="renameDDList(${idx},this.value)" title="Редагувати назву списку">
+      <button class="btn btn-danger btn-sm" onclick="deleteDDList(${idx})">🗑️ Видалити список</button>
+    </div>
+    <div class="dm-options" id="dmopts-${idx}">
+      ${opts.map((o,oi)=>`<div class="dm-option">
+        <span>${esc(o)}</span>
+        <button class="dm-option-del" onclick="removeDDOption(${idx},${oi})" title="Видалити">✕</button>
+      </div>`).join('')}
+    </div>
+    <div class="dm-add-row">
+      <input type="text" id="ddinput-${idx}" placeholder="Новий елемент..." onkeydown="if(event.key==='Enter')addDDOption(${idx})">
+      <button class="btn btn-ghost btn-sm" onclick="addDDOption(${idx})">+ Додати</button>
+    </div>
+  </div>`;
+}
+
+function renameDDList(idx, newName){
+  newName = newName.trim();
+  if(!newName) return;
+  const oldName = _ddNames[idx];
+  if(!oldName || oldName===newName) return;
+  if(state.dropdowns[newName]){ alert('Список з такою назвою вже існує'); return; }
+  const val = state.dropdowns[oldName];
+  delete state.dropdowns[oldName];
+  state.dropdowns[newName] = val;
+  _ddNames[idx] = newName;
+  persist();
+}
+
+function addDDOption(idx){
+  const input = document.getElementById('ddinput-'+idx);
+  if(!input) return;
+  const val = input.value.trim();
+  if(!val) return;
+  const name = _ddNames[idx];
+  if(!name) return;
+  if(!state.dropdowns[name]) state.dropdowns[name]=[];
+  if(state.dropdowns[name].includes(val)){ input.value=''; return; }
+  state.dropdowns[name].push(val);
+  persist();
+  // Re-render only this group
+  const grp = document.getElementById('ddg-'+idx);
+  if(grp) grp.outerHTML = renderDDGroup(name,idx);
+  else renderDropdownManager();
+  input.value='';
+  renderGroups(); // update selects in table
+}
+
+function removeDDOption(idx, optIdx){
+  const name = _ddNames[idx];
+  if(!name||!state.dropdowns[name]) return;
+  state.dropdowns[name].splice(optIdx,1);
+  persist();
+  const grp = document.getElementById('ddg-'+idx);
+  if(grp) grp.outerHTML = renderDDGroup(name,idx);
+  else renderDropdownManager();
+  renderGroups();
+}
+
+function deleteDDList(idx){
+  const name = _ddNames[idx];
+  if(!confirm(`Видалити список "${name}"?`)) return;
+  delete state.dropdowns[name];
+  _ddNames.splice(idx,1);
+  persist();
+  renderDropdownManager();
+}
+
+function addNewDDList(){
+  const name = prompt('Назва нового списку:');
+  if(!name||!name.trim()) return;
+  if(state.dropdowns[name.trim()]){ alert('Такий список вже є'); return; }
+  state.dropdowns[name.trim()]=[];
+  persist();
+  renderDropdownManager();
+}
+
+// ============================================================
+// MODAL HELPERS
+// ============================================================
+function openModal(id){ document.getElementById(id).classList.add('active'); }
+function closeModal(id){ document.getElementById(id).classList.remove('active'); }
+document.querySelectorAll('.modal-overlay').forEach(o=>{ o.addEventListener('click',e=>{ if(e.target===o) closeModal(o.id); }); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySelectorAll('.modal-overlay.active').forEach(m=>closeModal(m.id)); });
+
+let _confirmCb=null;
+function showConfirm(text,cb){ document.getElementById('confirmText').textContent=text; _confirmCb=cb; openModal('confirmModal'); }
+document.getElementById('confirmBtn').onclick=()=>{ if(_confirmCb) _confirmCb(); closeModal('confirmModal'); };
+
+// ============================================================
+// EXCEL EXPORT
+// ============================================================
+function exportToExcel(){
+  const filtered=getFiltered();
+  const rows=[['№','Група','Підгрупа','Назва пристрою','IP-адреса','Тип','Антивірус','Статус','ОС','Відповідальний','Пріоритет','Розташування','Нотатки','Створено','Змінено']];
+  filtered.forEach((d,i)=>{
+    const sg=state.subGroups.find(x=>x.id===d.subId);
+    const tg=sg?state.topGroups.find(x=>x.id===sg.topId):null;
+    rows.push([i+1,tg?.name||'—',sg?.name||'—',d.name,d.ip,d.type,d.av,d.status,d.os,d.owner,d.priority,d.location,d.notes,fmtDate(d.created),fmtDate(d.updated)]);
+  });
+  const csv='\uFEFF'+rows.map(r=>r.map(c=>`"${String(c||'').replace(/"/g,'""')}"`).join(';')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=`IT_Inspection_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderAll();
+</script>
+</body>
+</html>
